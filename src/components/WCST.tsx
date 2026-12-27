@@ -1,3 +1,6 @@
+הנה הקוד המלא והמתוקן לקומפוננטה.
+
+```tsx
 "use client";
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
@@ -570,3 +573,5 @@ export default function WCST({ onComplete }: WCSTProps) {
     </div>
   );
 }
+
+```
