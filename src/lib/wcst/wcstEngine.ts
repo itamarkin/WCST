@@ -11,6 +11,9 @@ import {
 } from "./cards";
 import type { Card, Dimension, RawTrial } from "./wcstTypes";
 
+// Total cards administered at most (two decks of 64).
+const MAX_CARDS = 128;
+
 export interface EngineState {
   consecutiveCorrect: number;
   categoriesCompleted: number;
@@ -71,10 +74,11 @@ export function recordTrial(
 
 // Advance the engine state given a newly recorded trial.
 // Returns the post-trial state plus flags describing what happened.
+// The card count is derived from trial.trialNumber (1-indexed), so there is
+// no separate count argument that could disagree with the trial itself.
 export function advanceState(
   trial: RawTrial,
-  state: EngineState,
-  trialsAdministered: number
+  state: EngineState
 ): TrialResult {
   if (state.finished) {
     return { trial, state, categoryCompletedThisTrial: false, testFinishedThisTrial: false };
@@ -104,8 +108,9 @@ export function advanceState(
     next.consecutiveCorrect = 0;
   }
 
-  // Stop at 128 administered cards regardless of categories.
-  if (!next.finished && trialsAdministered + 1 >= 128) {
+  // Stop after the 128th card regardless of categories.
+  // trialNumber is 1-indexed, so the 128th card is trialNumber === 128.
+  if (!next.finished && trial.trialNumber >= MAX_CARDS) {
     next.finished = true;
     testFinishedThisTrial = true;
   }
@@ -119,6 +124,7 @@ export function advanceState(
 }
 
 // Convenience: record a trial and advance the state in one call.
+// trialNumber is 1-indexed (first card = 1).
 export function administerTrial(
   responseCard: Card,
   selectedStimulusIndex: number,
@@ -133,11 +139,11 @@ export function administerTrial(
     state,
     trialNumber
   );
-  return advanceState(trial, state, trialNumber);
+  return advanceState(trial, state);
 }
 
 export const ENGINE_CONSTANTS = {
   CONSECUTIVE_CRITERION,
   MAX_CATEGORIES,
-  MAX_CARDS: 128,
+  MAX_CARDS,
 };
