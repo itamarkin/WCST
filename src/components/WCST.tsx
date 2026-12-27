@@ -10,6 +10,7 @@ import {
   createResponseDeck,
 } from '@/lib/wcst/cards';
 import {
+  ENGINE_CONSTANTS,
   administerTrial,
   createInitialEngineState,
   type EngineState,
@@ -21,7 +22,7 @@ import { DEBUG_SCENARIOS } from '@/lib/wcst/debugScenarios';
 // Mock results for debug mode
 const MOCK_DEBUG_DATA = {
   scores: {
-    totalTrials: 128,
+    totalTrials: ENGINE_CONSTANTS.MAX_CARDS,
     totalCorrect: 78,
     totalErrors: 50,
     categoriesCompleted: 6,
